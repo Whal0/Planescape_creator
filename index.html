@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planescape 2026!!!!!!!!</title>
+<link href="https://fonts.googleapis.com/css2?family=Convergence&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Permanent+Marker&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  body {
+  min-height: 100vh;
+  margin: auto;
+  max-width: 600px;
+  padding: 100px 20px 20px;
+  color: #ddd;
+  font-family: 'Bookmania', 'Newsreader', Georgia, serif;
+  background-color: #070807;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.14'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 55% at 50% 105%, #3d6b5c 0%, #244037 38%, #0d1412 72%, #070807 100%);
+  background-attachment: fixed;
+  background-size: 200px 200px, cover;
+}
+
+  h1, h2, h3 {
+    font-family: 'Convergence', sans-serif;
+    font-variant: small-caps;
+    letter-spacing: 1.5px;
+  }
+
+  p { cursor: pointer; min-height: 1.5em; font-size: 1.1em; line-height: 1.5; }
+  p.narrator { font-family: 'Sign Mono', 'Share Tech Mono', monospace; font-size: 0.98em; }
+  p.bookmania { font-family: 'Bookmania', 'Newsreader', Georgia, serif; }
+  p.ragged { font-family: 'Ragged', 'Permanent Marker', cursive; letter-spacing: 0.5px; }
+
+  button {
+    display: block; text-align: left; margin: 12px 0; padding: 12px 14px;
+    background: linear-gradient(145deg, #162421, #101918);
+    color: #cce0d9; font-size: 1.1em;
+    font-family: 'Bookmania', 'Newsreader', Georgia, serif; cursor: pointer;
+    border: 1px solid #35544d; border-left: 4px solid #5c8a7e;
+    box-shadow: inset 0 0 14px rgba(10, 22, 20, 0.9), 2px 2px 0 #1f302c;
+    transition: 0.15s ease;
+  }
+  button:hover {
+    border-color: #6ea395; border-left-color: #8fd1bf;
+    box-shadow: inset 0 0 12px rgba(78, 138, 122, 0.2), 2px 2px 0 #2e4a43;
+  }
+
+  button strong {
+    display: block; font-size: 1.1em;
+    font-family: 'Convergence', sans-serif;
+    font-variant: small-caps;
+    letter-spacing: 1px;
+  }
+  button small { display: block; margin-top: 4px; line-height: 1.4; opacity: 0.82; }
+
+  input[type="text"] {
+    display: block; box-sizing: border-box;
+    margin: 12px 0; padding: 12px 14px; font-size: 1.1em;
+    font-family: 'Bookmania', 'Newsreader', Georgia, serif;
+    background: #f5ebd6; color: #2b1d0e;
+    border: 2px solid #b8864b; border-left: 4px solid #d4a36a;
+    box-shadow: inset 0 1px 6px rgba(138, 90, 38, 0.35), 0 0 12px rgba(212, 163, 106, 0.25);
+    outline: none;
+  }
+  input[type="text"]:focus {
+    background: #fcf5e6; border-color: #e0b278;
+    box-shadow: inset 0 1px 4px rgba(138, 90, 38, 0.25), 0 0 16px rgba(224, 178, 120, 0.45);
+  }
+  label { display: block; padding-bottom: 21px; font-size: 1.1em; accent-color: #8fd1bf; font-weight: bold; text-transform: uppercase; }
+
+  pre { font-family: 'Sign Mono', 'Share Tech Mono', monospace; line-height: 1.5; }
+  a { color: #8fd1bf; }
+</style>
+
+<div id="game"></div>
+
+<script>
+const game = document.getElementById("game");
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let story, mechanics, sceneId, line, stats, details, timer, bgm;
+
+function beep(pitch = 400) {
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.frequency.value = pitch + Math.random() * 60;
+  gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.04);
+}
+
+function playTrack(src) {
+  if (!src) return;
+  if (bgm) bgm.pause();
+  bgm = new Audio(src);
+  bgm.play().catch(() => {});
+}
+
+function add(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  game.append(element);
+  return element;
+}
+
+function button(title, subtext, action) {
+  const btn = add("button", "");
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  btn.append(strong);
+  if (subtext) {
+    const small = document.createElement("small");
+    small.textContent = subtext;
+    btn.append(small);
+  }
+  btn.onclick = action;
+}
+
+function showStart() {
+  game.innerHTML = "";
+  add("h1", story.title);
+  const label = add("label", "");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  label.append(checkbox, " pokaż mechaniki");
+  button("Start", "", () => {
+    mechanics = checkbox.checked;
+    sceneId = story.start;
+    line = 0;
+    stats = {};
+    details = {};
+    showScene();
+  });
+}
+
+function showScene() {
+  clearInterval(timer);
+  game.innerHTML = "";
+  const scene = story.scenes[sceneId];
+  if (line === 0 && scene.audio) playTrack(scene.audio);
+
+  const [who, text] = scene.lines[line];
+  const speaker = story.characters[who];
+  add("h3", speaker.name).style.color = speaker.color;
+  const p = add("p", "");
+  p.style.color = speaker.color;
+  p.className = who === "narrator" ? "narrator" : (speaker.font || "bookmania");
+
+  let i = 0;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearInterval(timer);
+    p.textContent = text;
+    renderControls(scene);
+    p.onclick = null;
+  };
+
+  p.onclick = finish;
+  timer = setInterval(() => {
+    if (i < text.length) {
+      p.textContent += text[i];
+      if (text[i] !== " ") beep(speaker.pitch || 400);
+      i++;
+    } else {
+      finish();
+    }
+  }, 30);
+}
+
+function renderControls(scene) {
+  if (line < scene.lines.length - 1) {
+    button("Next", "", () => { line++; showScene(); });
+    return;
+  }
+
+  for (const choice of scene.choices) {
+    const effects = [];
+    for (const stat in choice.stats) effects.push("+" + choice.stats[stat] + " " + stat);
+    for (const key in choice.set) effects.push(key + ": " + choice.set[key]);
+    const mech = mechanics && effects.length ? "[" + effects.join(", ") + "]" : "";
+    const subtext = [choice.desc, mech].filter(Boolean).join(" ");
+    button(choice.label, subtext, () => choose(choice));
+  }
+}
+
+function choose(choice) {
+  Object.assign(details, choice.set);
+  for (const stat in choice.stats) stats[stat] = (stats[stat] || 0) + choice.stats[stat];
+  sceneId = choice.next;
+  line = 0;
+  if (sceneId === "end") askName();
+  else showScene();
+}
+
+function askName() {
+  game.innerHTML = "";
+  add("h2", "What is your name?");
+  const input = add("input", "");
+  input.type = "text";
+  button("Create character", "", () => {
+    if (input.value) showCharacter(input.value);
+  });
+}
+
+function showCharacter(name) {
+  game.innerHTML = "";
+  const best = Object.keys(stats).sort((a, b) => stats[b] - stats[a])[0];
+  const rows = { Calling: story.callings[best], ...details, ...(mechanics ? stats : {}) };
+
+  let text = name;
+  for (const key in rows) text += "\n" + key + ": " + rows[key];
+  add("pre", text);
+
+  const link = add("a", "Download character");
+  link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(text);
+  link.download = text + "_planescape.txt";
+}
+
+fetch("story.json")
+  .then(response => response.json())
+  .then(data => { story = data; showStart(); })
+  .catch(() => add("p", "Could not load story.json."));
+</script>

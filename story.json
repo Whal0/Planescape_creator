@@ -1,0 +1,68 @@
+{
+  "title": "The road to Lanterngate",
+  "start": "start",
+  "characters": {
+      "narrator": {"name": "", "color": "#dddddd", "pitch": 320},
+      "ferryman": {"name": "Ferryman", "color": "#4dd0e1", "pitch": 220},
+      "lamplighter": {"name": "Lamplighter", "color": "#ffb74d", "pitch": 380},
+      "gatekeeper": {"name": "Gatekeeper", "color": "#82aaff", "pitch": 190},
+      "child": {"name": "Child", "color": "#f48fb1", "pitch": 550, "font": "ragged"}
+    },
+  "callings": {"Might": "Warden", "Wits": "Artificer", "Heart": "Mender", "Shadow": "Nightrunner"},
+  "scenes": {
+    "start": {
+      "lines": [["narrator", "The city of Lanterngate admits no stranger without papers."], ["narrator", "As you walk, you remember where you came from."]],
+      "choices": [
+        {"label": "The salt coast", "next": "ferry", "set": {"Origin": "Salt coast"}},
+        {"label": "The deep woods", "next": "wolf", "set": {"Origin": "Deep woods"}},
+        {"label": "The high city", "next": "thief", "set": {"Origin": "High city"}}
+      ]
+    },
+    "ferry": {
+      "audio": "river.mp3",
+      "lines": [["narrator", "Halfway across the river, a plank splits."], ["ferryman", "She's going down! I can't swim!"]],
+      "choices": [
+        {"label": "Haul the passengers to shore", "next": "inn", "stats": {"Might": 2, "Heart": 1}},
+        {"label": "Patch the hull with a cloak and pitch", "next": "inn", "stats": {"Wits": 2}},
+        {"label": "Take the only skiff", "next": "inn", "stats": {"Shadow": 2}}
+      ]
+    },
+    "wolf": {
+      "lines": [["narrator", "A grey wolf lies caught in wire. It watches you and does not growl."]],
+      "choices": [
+        {"label": "Speak softly while you free it", "next": "inn", "stats": {"Heart": 2}},
+        {"label": "Trip the snare from a distance", "next": "inn", "stats": {"Wits": 2}},
+        {"label": "Wrench the stake out of the ground", "next": "inn", "stats": {"Might": 2}}
+      ]
+    },
+    "thief": {
+      "lines": [["narrator", "At the toll bridge, a small hand slips into your pocket."], ["child", "Finders keepers!"]],
+      "choices": [
+        {
+    "label": "The salt coast",
+    "desc": "Wind-scoured docks, tarred hulls, and cold grey tides.",
+    "next": "ferry",
+    "set": {"Origin": "Salt coast"}},
+        {"label": "Let it go and leave some bread", "next": "inn", "stats": {"Heart": 2}},
+        {"label": "Shove through the crowd and give chase", "next": "inn", "stats": {"Might": 2}}
+      ]
+    },
+    "inn": {
+      "lines": [["narrator", "At the last inn, an old woman opens her satchel."], ["lamplighter", "I won't need these much longer. Take one."]],
+      "choices": [
+        {"label": "A dented iron key", "next": "gate", "set": {"Keepsake": "Iron key"}, "stats": {"Shadow": 1}},
+        {"label": "A half-written book", "next": "gate", "set": {"Keepsake": "Half-written book"}, "stats": {"Wits": 1}},
+        {"label": "Her lamp, still warm", "next": "gate", "set": {"Keepsake": "Warm lamp"}, "stats": {"Heart": 1}}
+      ]
+    },
+    "gate": {
+      "lines": [["gatekeeper", "Everyone carries something they would rather not declare."], ["gatekeeper", "What is yours?"]],
+      "choices": [
+        {"label": "I cannot walk away from a fight", "next": "end", "set": {"Flaw": "Hot-headed"}, "stats": {"Might": 1}},
+        {"label": "I trust people too quickly", "next": "end", "set": {"Flaw": "Too trusting"}, "stats": {"Heart": 1}},
+        {"label": "I lie when the truth would do", "next": "end", "set": {"Flaw": "Habitual liar"}, "stats": {"Shadow": 1}},
+        {"label": "I always think I know better", "next": "end", "set": {"Flaw": "Proud"}, "stats": {"Wits": 1}}
+      ]
+    }
+  }
+}
