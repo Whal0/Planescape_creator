@@ -1,5 +1,6 @@
 {
   "title": "The road to Lanterngate",
+  "music": "bg-audio.mp3",
   "start": "start",
   "characters": {
       "narrator": {"name": "", "color": "#dddddd", "pitch": 320},

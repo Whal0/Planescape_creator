@@ -52,6 +52,8 @@
   }
   button small { display: block; margin-top: 4px; line-height: 1.4; opacity: 0.82; }
 
+  #music { position: fixed; top: 12px; right: 12px; margin: 0; padding: 8px 12px; font-size: 0.95em; }
+
   input[type="text"] {
     display: block; box-sizing: border-box;
     margin: 12px 0; padding: 12px 14px; font-size: 1.1em;
@@ -76,7 +78,25 @@
 <script>
 const game = document.getElementById("game");
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const MUSIC_VOLUME = 0.4;
+const DUCKED_VOLUME = 0.1; 
+const music = new Audio();
+music.loop = true;
+music.volume = MUSIC_VOLUME;
+
 let story, mechanics, sceneId, line, stats, details, timer, bgm;
+let musicOn = true;
+
+const musicButton = document.createElement("button");
+musicButton.id = "music";
+musicButton.textContent = "Music: on";
+musicButton.onclick = () => {
+  musicOn = !musicOn;
+  musicButton.textContent = musicOn ? "Music: on" : "Music: off";
+  music.muted = !musicOn;
+  if (bgm) bgm.muted = !musicOn;
+  if (musicOn) music.play().catch(() => {});
+};
 
 function beep(pitch = 400) {
   if (audioCtx.state === "suspended") audioCtx.resume();
@@ -94,7 +114,11 @@ function beep(pitch = 400) {
 function playTrack(src) {
   if (!src) return;
   if (bgm) bgm.pause();
+  music.volume = MUSIC_VOLUME;
   bgm = new Audio(src);
+  bgm.muted = !musicOn;
+  bgm.onplaying = () => { music.volume = DUCKED_VOLUME; };
+  bgm.onended = () => { music.volume = MUSIC_VOLUME; };
   bgm.play().catch(() => {});
 }
 
@@ -126,6 +150,7 @@ function showStart() {
   checkbox.type = "checkbox";
   label.append(checkbox, " pokaż mechaniki");
   button("Start", "", () => {
+    if (story.music) music.play().catch(() => {});
     mechanics = checkbox.checked;
     sceneId = story.start;
     line = 0;
@@ -208,8 +233,7 @@ function askName() {
 
 function showCharacter(name) {
   game.innerHTML = "";
-  const best = Object.keys(stats).sort((a, b) => stats[b] - stats[a])[0];
-  const rows = { Calling: story.callings[best], ...details, ...(mechanics ? stats : {}) };
+  const rows = { ...details, ...(mechanics ? stats : {}) };
 
   let text = name;
   for (const key in rows) text += "\n" + key + ": " + rows[key];
@@ -217,11 +241,18 @@ function showCharacter(name) {
 
   const link = add("a", "Download character");
   link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(text);
-  link.download = text + "_planescape.txt";
+  link.download = name + "_planescape.txt";
 }
 
 fetch("story.json")
   .then(response => response.json())
-  .then(data => { story = data; showStart(); })
+  .then(data => {
+    story = data;
+    if (story.music) {
+      music.src = story.music;
+      document.body.append(musicButton);
+    }
+    showStart();
+  })
   .catch(() => add("p", "Could not load story.json."));
 </script>
