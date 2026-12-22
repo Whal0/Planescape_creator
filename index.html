@@ -31,7 +31,7 @@
   p.ragged { font-family: 'Ragged', 'Permanent Marker', cursive; letter-spacing: 0.5px; }
 
   button {
-    display: block; text-align: left; margin: 12px 0; padding: 12px 14px;
+    display: block; text-align: left; margin: 12px 0; padding: 8px 12px;
     background: linear-gradient(145deg, #162421, #101918);
     color: #cce0d9; font-size: 1.1em;
     font-family: 'Bookmania', 'Newsreader', Georgia, serif; cursor: pointer;
@@ -67,6 +67,9 @@
     background: #fcf5e6; border-color: #e0b278;
     box-shadow: inset 0 1px 4px rgba(138, 90, 38, 0.25), 0 0 16px rgba(224, 178, 120, 0.45);
   }
+  .custom-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .custom-row input[type="text"] { width: 10em; min-width: 0; margin: 0; padding: 8px 12px; }
+  .custom-row button { margin: 0; }
   label { display: block; padding-bottom: 21px; font-size: 1.1em; accent-color: #8fd1bf; font-weight: bold; text-transform: uppercase; }
 
   pre { font-family: 'Sign Mono', 'Share Tech Mono', monospace; line-height: 1.5; }
@@ -78,14 +81,22 @@
 <script>
 const game = document.getElementById("game");
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let story, mechanics, sceneId, line, stats, details, timer, bgm;
+
 const MUSIC_VOLUME = 0.4;
 const DUCKED_VOLUME = 0.1; 
+const FADE = 0.5; 
 const music = new Audio();
 music.loop = true;
-music.volume = MUSIC_VOLUME;
-
-let story, mechanics, sceneId, line, stats, details, timer, bgm;
 let musicOn = true;
+
+const musicGain = audioCtx.createGain();
+musicGain.gain.value = MUSIC_VOLUME;
+audioCtx.createMediaElementSource(music).connect(musicGain).connect(audioCtx.destination);
+
+function fadeMusic(volume) {
+  musicGain.gain.setTargetAtTime(volume, audioCtx.currentTime, FADE);
+}
 
 const musicButton = document.createElement("button");
 musicButton.id = "music";
@@ -95,6 +106,7 @@ musicButton.onclick = () => {
   musicButton.textContent = musicOn ? "Music: on" : "Music: off";
   music.muted = !musicOn;
   if (bgm) bgm.muted = !musicOn;
+  audioCtx.resume();
   if (musicOn) music.play().catch(() => {});
 };
 
@@ -114,11 +126,11 @@ function beep(pitch = 400) {
 function playTrack(src) {
   if (!src) return;
   if (bgm) bgm.pause();
-  music.volume = MUSIC_VOLUME;
+  fadeMusic(MUSIC_VOLUME);
   bgm = new Audio(src);
   bgm.muted = !musicOn;
-  bgm.onplaying = () => { music.volume = DUCKED_VOLUME; };
-  bgm.onended = () => { music.volume = MUSIC_VOLUME; };
+  bgm.onplaying = () => { fadeMusic(DUCKED_VOLUME); };
+  bgm.onended = () => { fadeMusic(MUSIC_VOLUME); };
   bgm.play().catch(() => {});
 }
 
@@ -140,6 +152,7 @@ function button(title, subtext, action) {
     btn.append(small);
   }
   btn.onclick = action;
+  return btn;
 }
 
 function showStart() {
@@ -150,6 +163,7 @@ function showStart() {
   checkbox.type = "checkbox";
   label.append(checkbox, " pokaż mechaniki");
   button("Start", "", () => {
+    audioCtx.resume();
     if (story.music) music.play().catch(() => {});
     mechanics = checkbox.checked;
     sceneId = story.start;
@@ -208,8 +222,28 @@ function renderControls(scene) {
     for (const key in choice.set) effects.push(key + ": " + choice.set[key]);
     const mech = mechanics && effects.length ? "[" + effects.join(", ") + "]" : "";
     const subtext = [choice.desc, mech].filter(Boolean).join(" ");
-    button(choice.label, subtext, () => choose(choice));
+    if (choice.input) addCustomChoice(choice, subtext);
+    else button(choice.label, subtext, () => choose(choice));
   }
+}
+
+
+function addCustomChoice(choice, subtext) {
+  const input = add("input", "");
+  input.type = "text";
+  input.placeholder = choice.placeholder || "Write your own…";
+  input.setAttribute("aria-label", choice.label);
+
+  const submit = () => {
+    const value = input.value.trim();
+    if (!value) return input.focus();
+    choose({ ...choice, set: { ...choice.set, [choice.input]: value } });
+  };
+
+  input.onkeydown = event => { if (event.key === "Enter") submit(); };
+  const row = add("div", "");
+  row.className = "custom-row";
+  row.append(input, button(choice.label, subtext, submit));
 }
 
 function choose(choice) {
@@ -233,7 +267,7 @@ function askName() {
 
 function showCharacter(name) {
   game.innerHTML = "";
-  const rows = { ...details, ...(mechanics ? stats : {}) };
+  const rows = {...details, ...(mechanics ? stats : {}) };
 
   let text = name;
   for (const key in rows) text += "\n" + key + ": " + rows[key];

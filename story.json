@@ -14,9 +14,16 @@
     "start": {
       "lines": [["narrator", "The city of Lanterngate admits no stranger without papers."], ["narrator", "As you walk, you remember where you came from."]],
       "choices": [
-        {"label": "The salt coast", "next": "ferry", "set": {"Origin": "Salt coast"}},
+        {"label": "The salt coast","desc": "Name your own home plane.", "next": "ferry", "set": {"Origin": "Salt coast"}},
         {"label": "The deep woods", "next": "wolf", "set": {"Origin": "Deep woods"}},
-        {"label": "The high city", "next": "thief", "set": {"Origin": "High city"}}
+        {"label": "The high city", "next": "thief", "set": {"Origin": "High city"}},
+        {
+          "label": "Somewhere else",
+          "desc": "Name your own home plane.",
+          "input": "Origin",
+          "placeholder": "I come from…",
+          "next": "ferry"
+        }
       ]
     },
     "ferry": {
