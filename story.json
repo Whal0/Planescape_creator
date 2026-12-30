@@ -1,75 +1,478 @@
 {
-  "title": "The road to Lanterngate",
+  "title": "Planescape 2026",
   "music": "bg-audio.mp3",
-  "start": "start",
+  "start": "wstep",
   "characters": {
-      "narrator": {"name": "", "color": "#dddddd", "pitch": 320},
-      "ferryman": {"name": "Ferryman", "color": "#4dd0e1", "pitch": 220},
-      "lamplighter": {"name": "Lamplighter", "color": "#ffb74d", "pitch": 380},
-      "gatekeeper": {"name": "Gatekeeper", "color": "#82aaff", "pitch": 190},
-      "child": {"name": "Child", "color": "#f48fb1", "pitch": 550, "font": "ragged"}
+    "narrator": {
+      "name": "",
+      "color": "#dddddd",
+      "pitch": 320
     },
-  "callings": {"Might": "Warden", "Wits": "Artificer", "Heart": "Mender", "Shadow": "Nightrunner"},
+    "swiat": {
+      "name": "",
+      "color": "#b57f35",
+      "pitch": 270,
+      "font": "bookmania"
+    },
+    "maciej": {
+      "name": "Maciej",
+      "color": "#8fd1bf",
+      "pitch": 360,
+      "font": "bookmania"
+    }
+  },
+  "callings": {},
   "scenes": {
-    "start": {
-      "lines": [["narrator", "The city of Lanterngate admits no stranger without papers."], ["narrator", "As you walk, you remember where you came from."]],
+    "wstep": {
+      "lines": [
+        ["narrator", "Istnienie! Napęd pod kołami wiecznie ruchliwych Sfer."],
+        ["narrator", "Miło mi powitać kolejne na rozdrożu istnienia. Wiele czeka zachwytu, wiele czeka bólu i wiele czeka odpowiedzi. Na co? Hah, nie wydaje mi się, że mogę powiedzieć."],
+        ["narrator", "Pytanie i odpowiedź są fundamentalne, zawsze chodzą parami, a jednak jest ta trzecia niewidoczna rzecz pomiędzy, która pozwala na istnienie całości... Cierpliwa cisza daje nam okazję, by powstać. Pytanie po odpowiedzi zaczyna nowy cykl. Istnienie odpowiedzi niweluje potrzebę pierwszego. Ale zataczamy się w kółka. Ehem."],
+        ["narrator", "Witam jeszcze raz za kurtyną tego, co widoczne. Nie będę Cię zajmować tych krótkich chwil pustą gawędą, w końcu nie chcę psuć niespodzianek przed Tobą."],
+        ["narrator", "Więc tym razem pytanie jawne, tylko dla Twoich uszu... Jaką maskę przyodziejesz tym razem?"]
+      ],
       "choices": [
-        {"label": "The salt coast","desc": "Name your own home plane.", "next": "ferry", "set": {"Origin": "Salt coast"}},
-        {"label": "The deep woods", "next": "wolf", "set": {"Origin": "Deep woods"}},
-        {"label": "The high city", "next": "thief", "set": {"Origin": "High city"}},
         {
-          "label": "Somewhere else",
-          "desc": "Name your own home plane.",
-          "input": "Origin",
-          "placeholder": "I come from…",
-          "next": "ferry"
+          "label": "Z Materialnej",
+          "desc": "Prosta, szykowna i naiwna. Naprawdę popularna, nie bez powodu.",
+          "next": "prime",
+          "set": {
+            "Planar origin": "Z Materialnej (Prime Material, Shadowfell, Feywild)",
+            "Rasa": "Rasy i pochodzenie ograniczone do oficjalnych źródeł 5e, niezwiązanych ze sferami",
+            "Silver Corded": "Advantage on saving throws against spells and effects that banish you or forcibly transport you to another plane. Can be severed...",
+            "Prime Awareness": "Advantage on saving throws against being charmed, frightened, or possessed by Fey, Celestials, and Fiends.",
+            "Clueless": "1x/day you can choose to succeed a saving throw on a magical effect created by a plane, or planar hazard. Planar Naivety: Disadv. on planar effects and wild portal surges for one day when entering another plane."
+          }
+        },
+        {
+          "label": "Ze Sfer",
+          "desc": "Swoista, brzmiącą potencjałem, ale obarczona innymi ideami.",
+          "next": "planar",
+          "set": {
+            "Planar origin": "Ze Sfer (Sfery Zewnętrzne)",
+            "Extraplanar": "Vulnerable to planar magic (Disadv.) & ???",
+            "Psychic Dissonance": "Each of the Outer Planes emanates a psychic resonance that affects visitors of an incompatible alignment (good creatures on the Lower Planes, evil fiends on the Upper Planes) if they spend too much time on the plane. At the end of a long rest spent on an incompatible plane, a visitor must make a DC 12 Constitution saving throw. On a failed save, the creature gains one level of exhaustion.",
+            "Planar Sight": "By living in and near the Astral, a Planar can see the connections to other planes. Once a day cast Warp Sense."
+          }
+        },
+        {
+          "label": "Oczekujący?",
+          "desc": "Ten wzór? Która moc wyrwała Cię z szeregu, mała Egzystencjo...",
+          "next": "petitioner",
+          "set": {
+            "Planar origin": "Oczekujący (Znany Wieloświat)",
+            "Lost in Transit": "If a petitioner goes to 0 HP, they roll death saves as normal but still cannot be revived if they perish by normal nor magical means, returning to the source of the intended plane.",
+            "Echo of a Previous Life": "The petitioner remembers their previous life, not through memories, but experiences. The petitioner gains extra proficiency in any skill and one proficiency in any tool.",
+            "Evasion by Paradox": "The cosmic chance that was used to bring you into existence can be harnessed to change fate. (1x/day) You can ignore damage dealt by one non-critical attack OR change a critical hit into a normal hit AFTER knowing the damage."
+          }
         }
       ]
     },
-    "ferry": {
-      "audio": "river.mp3",
-      "lines": [["narrator", "Halfway across the river, a plank splits."], ["ferryman", "She's going down! I can't swim!"]],
-      "choices": [
-        {"label": "Haul the passengers to shore", "next": "inn", "stats": {"Might": 2, "Heart": 1}},
-        {"label": "Patch the hull with a cloak and pitch", "next": "inn", "stats": {"Wits": 2}},
-        {"label": "Take the only skiff", "next": "inn", "stats": {"Shadow": 2}}
-      ]
-    },
-    "wolf": {
-      "lines": [["narrator", "A grey wolf lies caught in wire. It watches you and does not growl."]],
-      "choices": [
-        {"label": "Speak softly while you free it", "next": "inn", "stats": {"Heart": 2}},
-        {"label": "Trip the snare from a distance", "next": "inn", "stats": {"Wits": 2}},
-        {"label": "Wrench the stake out of the ground", "next": "inn", "stats": {"Might": 2}}
-      ]
-    },
-    "thief": {
-      "lines": [["narrator", "At the toll bridge, a small hand slips into your pocket."], ["child", "Finders keepers!"]],
+    "prime": {
+      "lines": [
+        ["narrator", "Prostota — to się ceni. Srebro materii rości sobie prawo, by nazywać się Twoim domem. Miej otwartą głowę, bo przygody przed Tobą mogą zadziwić. Nie każdy radzi sobie dobrze z przejściem z Toni Eteru do Srebrnego Oceanu."],
+        ["narrator", "Więc moje drugie pytanie... Jakiego rodu jesteś potomkiem?"]
+      ],
       "choices": [
         {
-    "label": "The salt coast",
-    "desc": "Wind-scoured docks, tarred hulls, and cold grey tides.",
-    "next": "ferry",
-    "set": {"Origin": "Salt coast"}},
-        {"label": "Let it go and leave some bread", "next": "inn", "stats": {"Heart": 2}},
-        {"label": "Shove through the crowd and give chase", "next": "inn", "stats": {"Might": 2}}
+          "label": "Sfera Pożerającego Żaru",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Sfera Pożerającego Żaru",
+            "Scion (Sfera Pożerającego Żaru)": "Resistance: Fire; Cantrip: Control Flames."
+          }
+        },
+        {
+          "label": "Sfera Gościnnych Głębin",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Sfera Gościnnych Głębin",
+            "Scion (Sfera Gościnnych Głębin)": "Resistance: Cold; Cantrip: Shape Water."
+          }
+        },
+        {
+          "label": "Sfera Bezgranicznego Powiewu i Wichury",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Sfera Bezgranicznego Powiewu i Wichury",
+            "Scion (Sfera Bezgranicznego Powiewu i Wichury)": "Resistance: Lightning; Cantrip: Gust."
+          }
+        },
+        {
+          "label": "Sfera Kamiennej Wytrwałości",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Sfera Kamiennej Wytrwałości",
+            "Scion (Sfera Kamiennej Wytrwałości)": "Resistance: Acid; Cantrip: Mold Earth."
+          }
+        },
+        {
+          "label": "Sfera Wszechpochłaniającej Śmierci",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Sfera Wszechpochłaniającej Śmierci",
+            "Scion (Sfera Wszechpochłaniającej Śmierci)": "Resistance: Necrotic; Cantrip: Toll the Dead."
+          }
+        },
+        {
+          "label": "Sfera Przytłaczającego Życia",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Sfera Przytłaczającego Życia",
+            "Scion (Sfera Przytłaczającego Życia)": "Resistance: Radiant; Cantrip: Light."
+          }
+        },
+        {
+          "label": "Bezkresny Eter",
+          "next": "prime-2",
+          "set": {
+            "Sfera": "Bezkresny Eter",
+            "Scion (Bezkresny Eter)": "As a bonus action, gain resistance to the next time you take bludgeoning, piercing, or slashing damage before the start of your next turn (Proficiency Bonus times per long rest). You can also spend one use as a bonus action to cast Gaseous Form on yourself until the end of your current turn, using the ability chosen for this feat as your spellcasting ability."
+          }
+        }
       ]
     },
-    "inn": {
-      "lines": [["narrator", "At the last inn, an old woman opens her satchel."], ["lamplighter", "I won't need these much longer. Take one."]],
+    "prime-2": {
+      "lines": [
+        ["narrator", "Nie wiesz o co chodzi? Nie przejmuj się, dowiesz się gdy nadejdzie czas, ah żeby znowu móc go doświadczyć."],
+        ["narrator", "Pamiętaj, nowa era może przyjść tylko za zmianą w obecnej — trochę wyobraźni nigdy Sfer nie zabolało ;)"],
+        ["narrator", "Więc moje ostatnie pytanie... Kim będziesz gdy przybędziesz tutaj?"]
+      ],
       "choices": [
-        {"label": "A dented iron key", "next": "gate", "set": {"Keepsake": "Iron key"}, "stats": {"Shadow": 1}},
-        {"label": "A half-written book", "next": "gate", "set": {"Keepsake": "Half-written book"}, "stats": {"Wits": 1}},
-        {"label": "Her lamp, still warm", "next": "gate", "set": {"Keepsake": "Warm lamp"}, "stats": {"Heart": 1}}
+        {
+          "label": "Zatwierdź",
+          "input": "Pochodzenie",
+          "placeholder": "Background",
+          "next": "end-1"
+        }
       ]
     },
-    "gate": {
-      "lines": [["gatekeeper", "Everyone carries something they would rather not declare."], ["gatekeeper", "What is yours?"]],
+    "planar": {
+      "lines": [
+        ["narrator", "Już zaznajomiony z Wielkim Kołem? Można i tak. Pamiętaj, wyobraźnia i ideologia mogą tutaj służyć za miecz i tarczę. Wybacz, jeśli to drażliwy temat..."],
+        ["narrator", "Ale co uważasz za prawdę tego świata?"]
+      ],
       "choices": [
-        {"label": "I cannot walk away from a fight", "next": "end", "set": {"Flaw": "Hot-headed"}, "stats": {"Might": 1}},
-        {"label": "I trust people too quickly", "next": "end", "set": {"Flaw": "Too trusting"}, "stats": {"Heart": 1}},
-        {"label": "I lie when the truth would do", "next": "end", "set": {"Flaw": "Habitual liar"}, "stats": {"Shadow": 1}},
-        {"label": "I always think I know better", "next": "end", "set": {"Flaw": "Proud"}, "stats": {"Wits": 1}}
+        {
+          "label": "Zasada trójek",
+          "desc": "Rzeczy dzieją się trójkami. To zasadniczy takt Wieloświata.",
+          "next": "planar-2",
+          "set": {
+            "Prawda Sfer": "Zasada trójek",
+            "Third Time's the Charm": "Once per long rest. Third d20 roll of the same type in a 1 hour period turns the die to minimum value to succeed (ex. 3rd attack, 3rd saving throw, 3rd ability check) (if not used, the 3 count resets)."
+          }
+        },
+        {
+          "label": "Centrum Wieloświata",
+          "desc": "Wieloświat jest nieskończony, więc gdziekolwiek stoisz, tam jest jego serce.",
+          "next": "planar-2",
+          "set": {
+            "Prawda Sfer": "Centrum Wieloświata",
+            "Absolute Point": "Gain advantage on saving throws against forced movement (ex. shove, teleport, knocking prone). If there is no saving throw, you may ignore the movement effect. 1x/day."
+          }
+        },
+        {
+          "label": "Jedność kręgów",
+          "desc": "Wszystko jest kołem. Gdy zajdziesz dość daleko, wrócisz do punktu wyjścia.",
+          "next": "planar-2",
+          "set": {
+            "Prawda Sfer": "Jedność kręgów",
+            "Circular Logic": "Once per turn, if you are attacked, next time you deal damage to the target deal additional (1d4 + proficiency bonus) force damage against the target until the end of your next turn."
+          }
+        }
+      ]
+    },
+    "planar-2": {
+      "lines": [
+        ["narrator", "Oh ciekawe..."],
+        ["narrator", "Każdy swój myśli inaczej, ja wolę nie mieszać się o podstawy, ale jak masz jakąś w kieszeni to reszta będzie prostsza. Powiedz mi..."],
+        ["narrator", "Kim będziesz przed podróżą?"]
+      ],
+      "choices": [
+        {
+          "label": "Far Realm Survivor",
+          "next": "planar-3",
+          "set": { "Pochodzenie": "Far Realm Survivor" }
+        },
+        {
+          "label": "Transitive Anchor",
+          "next": "planar-3",
+          "set": { "Pochodzenie": "Transitive Anchor" }
+        },
+        {
+          "label": "Wild Thing",
+          "next": "planar-3",
+          "set": { "Pochodzenie": "Wild Thing" }
+        },
+        {
+          "label": "Elemental Navigator",
+          "next": "planar-3",
+          "set": { "Pochodzenie": "Elemental Navigator" }
+        },
+        {
+          "label": "Własne",
+          "input": "Pochodzenie",
+          "placeholder": "Wpisz własne pochodzenie...",
+          "next": "planar-3"
+        }
+      ]
+    },
+    "planar-3": {
+      "lines": [
+        ["narrator", "Niech i tak będzie, doświadczenia nigdy nie za dużo. Chcę wiedzieć jeszcze jedno i wrócisz skąd przybyłeś."],
+        ["narrator", "Jakich Idei jesteś potomkiem?"]
+      ],
+      "choices": [
+        {
+          "label": "Sfery Górne",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Górne",
+            "Scion (Sfery Górne)": "Resistance: Radiant; Cantrip: Sacred Flame."
+          }
+        },
+        {
+          "label": "Sfery Dolne",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Dolne",
+            "Scion (Sfery Dolne)": "Resistance: Necrotic; Cantrip: Chill Touch."
+          }
+        },
+        {
+          "label": "Sfery Prawa",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Prawa",
+            "Scion (Sfery Prawa)": "Resistance: Force; Cantrip: Guidance."
+          }
+        },
+        {
+          "label": "Sfery Chaosu",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Chaosu",
+            "Scion (Sfery Chaosu)": "Resistance: Poison; Cantrip: Minor Illusion."
+          }
+        },
+        {
+          "label": "Zewnętrze",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Zewnętrze",
+            "Scion (Zewnętrze)": "Resistance: Psychic; Cantrip: Mage Hand."
+          }
+        },
+        {
+          "label": "Morze Astralne",
+          "if": { "Pochodzenie": "Transitive Anchor" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Morze Astralne",
+            "Scion (Morze Astralne)": "Control own gravity + minimal speed when not grappled."
+          }
+        },
+        {
+          "label": "Odległa Dziedzina",
+          "if": { "Pochodzenie": "Far Realm Survivor" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Odległa Dziedzina"
+          }
+        },
+        {
+          "label": "Sfera Pożerającego Żaru",
+          "if": { "Pochodzenie": "Elemental Navigator" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfera Pożerającego Żaru",
+            "Scion (Sfera Pożerającego Żaru)": "Resistance: Fire; Cantrip: Control Flames."
+          }
+        },
+        {
+          "label": "Sfera Gościnnych Głębin",
+          "if": { "Pochodzenie": "Elemental Navigator" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfera Gościnnych Głębin",
+            "Scion (Sfera Gościnnych Głębin)": "Resistance: Cold; Cantrip: Shape Water."
+          }
+        },
+        {
+          "label": "Sfera Bezgranicznego Powiewu i Wichury",
+          "if": { "Pochodzenie": "Elemental Navigator" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfera Bezgranicznego Powiewu i Wichury",
+            "Scion (Sfera Bezgranicznego Powiewu i Wichury)": "Resistance: Lightning; Cantrip: Gust."
+          }
+        },
+        {
+          "label": "Sfera Kamiennej Wytrwałości",
+          "if": { "Pochodzenie": "Elemental Navigator" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfera Kamiennej Wytrwałości",
+            "Scion (Sfera Kamiennej Wytrwałości)": "Resistance: Acid; Cantrip: Mold Earth."
+          }
+        },
+        {
+          "label": "Sfera Wszechpochłaniającej Śmierci",
+          "if": { "Pochodzenie": "Elemental Navigator" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfera Wszechpochłaniającej Śmierci",
+            "Scion (Sfera Wszechpochłaniającej Śmierci)": "Resistance: Necrotic; Cantrip: Toll the Dead."
+          }
+        },
+        {
+          "label": "Sfera Przytłaczającego Życia",
+          "if": { "Pochodzenie": "Elemental Navigator" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfera Przytłaczającego Życia",
+            "Scion (Sfera Przytłaczającego Życia)": "Resistance: Radiant; Cantrip: Light."
+          }
+        },
+        {
+          "label": "Sfery Bezkresnego Eteru",
+          "if": { "Pochodzenie": "Transitive Anchor" },
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Bezkresnego Eteru",
+            "Scion (Sfery Bezkresnego Eteru)": "As a bonus action, gain resistance to the next time you take bludgeoning, piercing, or slashing damage before the start of your next turn (Proficiency Bonus times per long rest). You can also spend one use as a bonus action to cast Gaseous Form on yourself until the end of your current turn, using the ability chosen for this feat as your spellcasting ability."
+          }
+        }
+      ]
+    },
+    "petitioner": {
+      "lines": [
+        ["narrator", "Unikat? Bycie wybranym może być okropnym losem, jestem ciekaw, jaka Moc Oszustka wyciągnęła Cię poza cykl. Od wzniosłości do śmieszności jest tylko jeden krok..."],
+        ["narrator", "Więc moje drugie pytanie... Kim będziesz przed pierwszą śmiercią?"]
+      ],
+      "choices": [
+        {
+          "label": "Zatwierdź",
+          "input": "Pochodzenie",
+          "placeholder": "Background",
+          "next": "petitioner-2"
+        }
+      ]
+    },
+    "petitioner-2": {
+      "lines": [
+        ["narrator", "Jestem ciekaw, jak nieskończona wolność wpływa na istotę. Może taki Twój los, przekonać się o limitach samej egzystencji. Może losu nie miałeś i Moce płatają figle. Jak tu wrócisz, powiedz mi które."],
+        ["narrator", "Nawet paradoksem coś kieruje, więc jak myślisz — jakich Idei jesteś potomkiem?"]
+      ],
+      "choices": [
+        {
+          "label": "Sfery Górne",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Górne",
+            "Scion (Sfery Górne)": "Resistance: Radiant; Cantrip: Sacred Flame."
+          }
+        },
+        {
+          "label": "Sfery Dolne",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Dolne",
+            "Scion (Sfery Dolne)": "Resistance: Necrotic; Cantrip: Chill Touch."
+          }
+        },
+        {
+          "label": "Sfery Prawa",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Prawa",
+            "Scion (Sfery Prawa)": "Resistance: Force; Cantrip: Guidance."
+          }
+        },
+        {
+          "label": "Sfery Chaosu",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Sfery Chaosu",
+            "Scion (Sfery Chaosu)": "Resistance: Poison; Cantrip: Minor Illusion."
+          }
+        },
+        {
+          "label": "Zewnętrze",
+          "next": "end-1",
+          "set": {
+            "Sfera": "Zewnętrze",
+            "Scion (Zewnętrze)": "Resistance: Psychic; Cantrip: Mage Hand."
+          }
+        }
+      ]
+    },
+    "end-1": {
+      "lines": [
+        ["narrator", "Interesujące... Niestety musimy się rozstać, jednak żeby ten miły przypadek nie poszedł w niepamięć..."],
+        ["narrator", "Co mówisz, gdy pytają o Twoje imię?"]
+      ],
+      "choices": [
+        {
+          "label": "Przedstaw się",
+          "input": "Imię",
+          "placeholder": "Twoje imię...",
+          "next": "end-2"
+        }
+      ]
+    },
+    "end-2": {
+      "lines": [
+        ["narrator", "{Imie}... miło było Cię poznać, niech Panna będzie łaskawa."],
+        ["narrator", "Żegnaj."]
+      ],
+      "choices": [
+        {
+          "label": "Powróć do nicości",
+          "next": "end-3"
+        }
+      ]
+    },
+    "end-3": {
+      "music": "river.mp3",
+      "lines": [
+        ["swiat", "Jesteś przez jakiś czas w Sigil — mieście zawieszonym na środku nieskończonej Iglicy, a przynajmniej tak skrawek papieru na jakiejś tablicy Ci powiedział. Nieoczywista skala jest ciężka do pojęcia, co dopiero zrozumienia."],
+        ["swiat", "W Wieloświecie pełnym możliwości, jakie byłoby wykroczenie, które skazałoby Cię na pozbawienie wolności?"]
+      ],
+      "choices": [
+        {
+          "label": "Wyznaj winy",
+          "input": "Wykroczenie",
+          "placeholder": "Za co siedzisz?",
+          "next": "end-4"
+        }
+      ]
+    },
+    "end-4": {
+      "lines": [
+        ["swiat", "Ostatnie, co widzisz przez pył i mgłę, to ściany z litego kamienia i szarego metalu, które ciągną się do wielkiej wieży położonej na końcu warowni. Słyszysz donośny krzyk z wartowni, mijając wrota:"],
+        ["swiat", "\"Witamy w nowym domu, trepie!\""]
+      ],
+      "choices": [
+        {
+          "label": "Dalej",
+          "next": "koniec"
+        }
+      ]
+    },
+    "koniec": {
+      "music": "bg-audio2.mp3",
+      "lines": [
+        ["maciej", "Hejo, tu już Maciej. Y, szczerze tu jeszcze były inne scenki i pytania i inne kurioza. Ale z każdym rewrite'm i wszystkim cały czas traciłem ochotę/wiarę w to, co robię, więc postanowiłem, że tyle co tu jest \"wystarczy\", bo to większość mechanik \"specjalnych\" jest."],
+        ["maciej", "Same backstory, staty, imiona i inne zostawię wam tak jak normalnie to wygląda i pierwsza sesja będzie tym, co miało być tutaj, bo łatwiej i każdy będzie mógł sam przedstawić swój koncept podczas przesłuchania :P. Bo nie ma za bardzo jak tego zrobić bez rozpisania tego w jakiś serio wyglądający kreator, tak żeby nie nakładać restrykcji i ścieżek. A kończy mi się 2026 i Baldur's Gate zrobiło to pewnie lepiej więc no :v"],
+        ["maciej", "Ogólnie co — w razie pytań jestem i Dysk Google jest [tu](https://drive.google.com/drive/folders/1VsjFYr-i1hAMHkPUcEqBKeHRfoJnduDh?usp=sharing) — tam dam zasady, które obowiązują, dodatkowe rasy dla niektórych opcji idk itp."],
+        ["maciej", "Ale ogólnie to witam w Planescape i widzimy się w więzieniu :3"]
+      ],
+      "choices": [
+        {
+          "label": "Zakończ i wygeneruj coś",
+          "next": "end"
+        }
       ]
     }
   }

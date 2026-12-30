@@ -72,7 +72,12 @@
   .custom-row button { margin: 0; }
   label { display: block; padding-bottom: 21px; font-size: 1.1em; accent-color: #8fd1bf; font-weight: bold; text-transform: uppercase; }
 
-  pre { font-family: 'Sign Mono', 'Share Tech Mono', monospace; line-height: 1.5; }
+  pre {
+    font-family: 'Sign Mono', 'Share Tech Mono', monospace;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
   a { color: #8fd1bf; }
 </style>
 
@@ -83,8 +88,8 @@ const game = document.getElementById("game");
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 let story, mechanics, sceneId, line, stats, details, timer, bgm;
 
-const MUSIC_VOLUME = 0.4;
-const DUCKED_VOLUME = 0.1; 
+const MUSIC_VOLUME = 0.03;
+const DUCKED_VOLUME = 0.0009; 
 const FADE = 0.5; 
 const music = new Audio();
 music.loop = true;
@@ -97,6 +102,8 @@ audioCtx.createMediaElementSource(music).connect(musicGain).connect(audioCtx.des
 function fadeMusic(volume) {
   musicGain.gain.setTargetAtTime(volume, audioCtx.currentTime, FADE);
 }
+
+
 
 const musicButton = document.createElement("button");
 musicButton.id = "music";
@@ -115,7 +122,7 @@ function beep(pitch = 400) {
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.frequency.value = pitch + Math.random() * 60;
-  gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
@@ -164,7 +171,13 @@ function showStart() {
   label.append(checkbox, " pokaż mechaniki");
   button("Start", "", () => {
     audioCtx.resume();
-    if (story.music) music.play().catch(() => {});
+    if (story.music) {
+      music.src = story.music;
+      music.play().catch(() => {});
+    } else {
+      music.pause();
+      music.removeAttribute("src");
+    }
     mechanics = checkbox.checked;
     sceneId = story.start;
     line = 0;
@@ -180,7 +193,19 @@ function showScene() {
   const scene = story.scenes[sceneId];
   if (line === 0 && scene.audio) playTrack(scene.audio);
 
-  const [who, text] = scene.lines[line];
+  if (line === 0 && scene.music !== undefined) {
+    if (!scene.music) {
+      music.pause();
+      music.removeAttribute("src");
+    } else if (!music.src.endsWith(scene.music)) {
+      music.src = scene.music;
+      if (!musicButton.parentNode) document.body.append(musicButton);
+      if (musicOn) music.play().catch(() => {});
+    }
+  }
+
+  const [who, rawText] = scene.lines[line];
+  const text = rawText.replace(/\{Imie\}/g, details["Imię"] || "")
   const speaker = story.characters[who];
   add("h3", speaker.name).style.color = speaker.color;
   const p = add("p", "");
@@ -212,14 +237,20 @@ function showScene() {
 
 function renderControls(scene) {
   if (line < scene.lines.length - 1) {
-    button("Next", "", () => { line++; showScene(); });
+    button("Dalej", "", () => { line++; showScene(); });
     return;
   }
 
   for (const choice of scene.choices) {
+    if (choice.if && !Object.entries(choice.if).every(([k, v]) =>
+      Array.isArray(v) ? v.includes(details[k]) : details[k] === v
+    )) continue;
+
     const effects = [];
     for (const stat in choice.stats) effects.push("+" + choice.stats[stat] + " " + stat);
-    for (const key in choice.set) effects.push(key + ": " + choice.set[key]);
+    for (const key in choice.set) {
+      if (!key.startsWith("_")) effects.push(key + ": " + choice.set[key]);
+    }
     const mech = mechanics && effects.length ? "[" + effects.join(", ") + "]" : "";
     const subtext = [choice.desc, mech].filter(Boolean).join(" ");
     if (choice.input) addCustomChoice(choice, subtext);
@@ -251,26 +282,54 @@ function choose(choice) {
   for (const stat in choice.stats) stats[stat] = (stats[stat] || 0) + choice.stats[stat];
   sceneId = choice.next;
   line = 0;
-  if (sceneId === "end") askName();
+  if (sceneId === "end") showCharacter();
   else showScene();
 }
 
-function askName() {
+function showCharacter() {
   game.innerHTML = "";
-  add("h2", "What is your name?");
-  const input = add("input", "");
-  input.type = "text";
-  button("Create character", "", () => {
-    if (input.value) showCharacter(input.value);
-  });
-}
+  const name = details["Imię"] || "Bezimienny";
+  const bgRule = "(Jeśli background daje feat - jest zastąpiony przez scion of the xxxx, jeśli daje scion +1 tool prof/lang)";
+  const origin = details["Planar origin"] || [details["Przynależność kosmiczna"], details["Sfery pochodzenia"]].filter(Boolean).join(" — ");
+  const past = details["Pochodzenie"] || details["Przeszłość"] || "";
+  const scion = details["Sfera"] || details["Idea"] || "";
+  const reason = details["Wykroczenie"] || details["Powód"] || "";
 
-function showCharacter(name) {
-  game.innerHTML = "";
-  const rows = {...details, ...(mechanics ? stats : {}) };
+  const lines = [
+    `Imię: ${name}`,
+    `Rasa: ____ ${details["Rasa"] || details["Zasady"] || "Wszystkie dozwolone"}`,
+    `Background: ${past ? `${past} (${bgRule})` : bgRule}`,
+    `Planar origin: ${origin}`,
+    `Scion: ${scion}`,
+    `Alignment: ____ (może być inny niż wybrana sfera)`,
+    `Staty: ____ (4d6 drop low, albo jak suma będzie pod 72 to standard array)`,
+    `Powód: ${reason}`,
+    `Backstory: ____ (gl hf)`,
+    `Znak: _____ (Jak twoja sfera jest reprezentowana przez twoja postac, moze byc na ciele albo aura albo raz na 3 razy jak rzucasz spella. Mała rzecz, byle była jakakolwiek związana ze sferą (tatuaż pentagramu odpada dla lawful good np.))`,
+    `\nWybrane mechaniki:`
+  ];
 
-  let text = name;
-  for (const key in rows) text += "\n" + key + ": " + rows[key];
+  const handled = new Set([
+    "Imię",
+    "Rasa",
+    "Zasady",
+    "Pochodzenie",
+    "Przeszłość",
+    "Planar origin",
+    "Przynależność kosmiczna",
+    "Sfery pochodzenia",
+    "Sfera",
+    "Idea",
+    "Wykroczenie",
+    "Powód"
+  ]);
+
+  const extra = { ...details, ...(mechanics ? stats : {}) };
+  for (const key in extra) {
+    if (!handled.has(key)) lines.push(`${key}: ${extra[key]}`);
+  }
+
+  const text = lines.join("\n");
   add("pre", text);
 
   const link = add("a", "Download character");
